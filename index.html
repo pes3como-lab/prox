@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P.TECH Khonkaen - React Native Drawer Preview</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Ionicons (ชุดไอคอนเดียวกับ @expo/vector-icons ใน React Native) -->
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+  <style>
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+    }
+    /* Custom Toggle Switch */
+    .switch-checkbox:checked + .switch-label {
+      background-color: #2563EB;
+    }
+    .switch-checkbox:checked + .switch-label .switch-ball {
+      transform: translateX(20px);
+    }
+    /* Smooth Drawer Transition */
+    #drawer-menu {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #drawer-overlay {
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- คำแนะนำด้านบน -->
+  <div class="text-center mb-4">
+    <h1 class="text-white text-lg sm:text-xl font-bold tracking-wide">ตัวอย่างหน้าจอแอป (Interactive Preview)</h1>
+    <p class="text-slate-400 text-sm">ลองกดปุ่มเมนู <span class="text-white font-semibold">☰</span> ด้านซ้ายบนของมือถือเพื่อเปลี่ยนหน้าได้เลยครับ</p>
+  </div>
+
+  <!-- กรอบมือถือจำลอง (Mobile Phone Frame) -->
+  <div class="relative w-full max-w-[360px] h-[720px] bg-white rounded-[44px] shadow-2xl border-[10px] border-slate-800 overflow-hidden flex flex-col">
+
+    <!-- Status Bar ด้านบนมือถือ -->
+    <div id="status-bar" class="h-7 px-6 flex items-center justify-between text-white text-[11px] font-medium z-20 transition-colors duration-300 bg-[#0066FF]">
+      <span>11:05</span>
+      <!-- Notch จำลอง -->
+      <div class="w-24 h-4 bg-slate-900 rounded-b-xl absolute left-1/2 -translate-x-1/2 top-0"></div>
+      <div class="flex items-center gap-1.5">
+        <ion-icon name="cellular"></ion-icon>
+        <ion-icon name="wifi"></ion-icon>
+        <ion-icon name="battery-full"></ion-icon>
+      </div>
+    </div>
+
+    <!-- Header Bar ของ Drawer Navigator -->
+    <header id="app-header" class="h-14 px-4 flex items-center justify-between text-white shadow-md z-20 transition-colors duration-300 bg-[#0066FF]">
+      <button onclick="toggleDrawer(true)" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/20 active:bg-white/30 transition" aria-label="เปิดเมนู">
+        <ion-icon name="menu" class="text-2xl"></ion-icon>
+      </button>
+      <h2 id="header-title" class="text-lg font-bold tracking-wide">หน้าแรก</h2>
+      <div class="w-10"></div> <!-- ตัวถ่วงสมดุลให้ชื่ออยู่ตรงกลาง -->
+    </header>
+
+    <!-- พื้นที่แสดงเนื้อหาแต่ละหน้า (Screens Container) -->
+    <main id="screen-container" class="flex-1 overflow-y-auto relative">
+
+      <!-- 1. หน้าแรก (HomeScreen) -->
+      <section id="screen-home" class="screen-view min-h-full bg-[#F2F7FF] flex flex-col items-center justify-center p-6 text-center">
+        <div class="relative mb-6">
+          <ion-icon name="laptop-outline" class="text-[110px] text-[#0066FF]"></ion-icon>
+          <div class="absolute bottom-0 -right-2 bg-[#F2F7FF] rounded-full p-1">
+            <ion-icon name="settings" class="text-[38px] text-[#3B82F6] animate-[spin_8s_linear_infinite]"></ion-icon>
+          </div>
+        </div>
+        <h3 class="text-[28px] font-bold text-[#111827] mb-3">ยินดีต้อนรับ</h3>
+        <p class="text-[16px] text-[#4B5563] leading-relaxed">
+          นี่คือหน้าแรกของแอปพลิเคชัน<br />กดเมนูด้านซ้ายเพื่อเปลี่ยนหน้า
+        </p>
+      </section>
+
+      <!-- 2. หน้าสินค้า (ProductScreen) -->
+      <section id="screen-product" class="screen-view hidden min-h-full bg-[#EAFBF1] flex flex-col items-center p-5 pt-8">
+        <div class="mb-4">
+          <ion-icon name="cart" class="text-[100px] text-[#0066FF]"></ion-icon>
+        </div>
+        <div class="bg-[#00A859] text-white px-8 py-2 rounded-full text-lg font-bold mb-7 shadow-sm">
+          หน้าสินค้า
+        </div>
+
+        <!-- การ์ดสินค้า 1 -->
+        <div class="w-full bg-white rounded-2xl p-4 flex items-center mb-4 shadow-sm hover:shadow-md transition">
+          <div class="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center mr-4 shrink-0">
+            <ion-icon name="phone-portrait-outline" class="text-4xl text-[#6B21FF]"></ion-icon>
+          </div>
+          <div>
+            <h4 class="text-xl font-bold text-[#111827]">โทรศัพท์</h4>
+            <p class="text-lg font-semibold text-[#374151]">฿12,900</p>
+          </div>
+        </div>
+
+        <!-- การ์ดสินค้า 2 -->
+        <div class="w-full bg-white rounded-2xl p-4 flex items-center mb-4 shadow-sm hover:shadow-md transition">
+          <div class="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center mr-4 shrink-0">
+            <ion-icon name="headset-outline" class="text-4xl text-[#1F2937]"></ion-icon>
+          </div>
+          <div>
+            <h4 class="text-xl font-bold text-[#111827]">หูฟัง</h4>
+            <p class="text-lg font-semibold text-[#374151]">฿1,990</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. หน้าโปรไฟล์ (ProfileScreen) -->
+      <section id="screen-profile" class="screen-view hidden min-h-full bg-[#FFF4E8] flex flex-col items-center p-5 pt-12">
+        <div class="w-32 h-32 rounded-full bg-[#DBEAFE] border-4 border-white shadow-sm flex items-center justify-center mb-5">
+          <ion-icon name="person" class="text-[72px] text-[#1E3A8A]"></ion-icon>
+        </div>
+        <h3 class="text-2xl font-bold text-[#111827] mb-6">โปรไฟล์ของฉัน</h3>
+
+        <div class="w-full bg-white rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center py-2.5">
+            <ion-icon name="person" class="text-xl text-[#4B5563]"></ion-icon>
+            <span class="ml-3 text-base font-medium text-[#1F2937]">ชื่อ : นักเรียน IT</span>
+          </div>
+          <div class="h-px bg-gray-100 my-1"></div>
+          <div class="flex items-center py-2.5">
+            <ion-icon name="briefcase" class="text-xl text-[#4B5563]"></ion-icon>
+            <span class="ml-3 text-base font-medium text-[#1F2937]">สาขา : เทคโนโลยีสารสนเทศ</span>
+          </div>
+          <div class="h-px bg-gray-100 my-1"></div>
+          <div class="flex items-center py-2.5">
+            <ion-icon name="school" class="text-xl text-[#4B5563]"></ion-icon>
+            <span class="ml-3 text-base font-medium text-[#1F2937]">ระดับชั้น : ปวช.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. หน้าตั้งค่า (SettingScreen) -->
+      <section id="screen-setting" class="screen-view hidden min-h-full bg-[#F3EEFF] flex flex-col items-center p-5 pt-9 transition-colors duration-300">
+        <ion-icon name="settings" class="text-[84px] text-[#2563EB] mb-3"></ion-icon>
+        <h3 id="setting-title" class="text-[22px] font-bold text-[#111827] mb-6">ตั้งค่าแอปพลิเคชัน</h3>
+
+        <div id="setting-card" class="w-full bg-white rounded-2xl px-4 py-2 mb-5 shadow-sm transition-colors duration-300">
+          <!-- การแจ้งเตือน -->
+          <div class="flex items-center justify-between py-3.5">
+            <div class="flex items-center">
+              <ion-icon name="notifications" class="text-xl text-[#111827] setting-icon"></ion-icon>
+              <span class="ml-3 text-base font-medium text-[#1F2937] setting-text">การแจ้งเตือน</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" checked class="sr-only switch-checkbox" id="toggle-notify">
+              <div class="w-11 h-6 bg-gray-300 rounded-full switch-label transition-colors duration-200 flex items-center px-0.5">
+                <div class="w-5 h-5 bg-white rounded-full shadow switch-ball transition-transform duration-200"></div>
+              </div>
+            </label>
+          </div>
+          <div class="h-px bg-gray-100"></div>
+
+          <!-- โหมดมืด -->
+          <div class="flex items-center justify-between py-3.5">
+            <div class="flex items-center">
+              <ion-icon name="moon" class="text-xl text-[#111827] setting-icon"></ion-icon>
+              <span class="ml-3 text-base font-medium text-[#1F2937] setting-text">โหมดมืด</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" class="sr-only switch-checkbox" id="toggle-dark" onchange="toggleDarkMode(this.checked)">
+              <div class="w-11 h-6 bg-gray-300 rounded-full switch-label transition-colors duration-200 flex items-center px-0.5">
+                <div class="w-5 h-5 bg-white rounded-full shadow switch-ball transition-transform duration-200"></div>
+              </div>
+            </label>
+          </div>
+          <div class="h-px bg-gray-100"></div>
+
+          <!-- ภาษาไทย -->
+          <button onclick="showToast('ภาษาปัจจุบัน: ภาษาไทย')" class="w-full flex items-center justify-between py-3.5 hover:opacity-75 transition">
+            <div class="flex items-center">
+              <ion-icon name="globe-outline" class="text-xl text-[#111827] setting-icon"></ion-icon>
+              <span class="ml-3 text-base font-medium text-[#1F2937] setting-text">ภาษาไทย</span>
+            </div>
+            <ion-icon name="chevron-forward" class="text-lg text-[#6B7280]"></ion-icon>
+          </button>
+        </div>
+
+        <!-- เกี่ยวกับแอป -->
+        <div class="w-full bg-[#E8F0FE] rounded-2xl p-4 flex items-center justify-center">
+          <ion-icon name="information-circle" class="text-3xl text-[#2563EB]"></ion-icon>
+          <div class="ml-3">
+            <div class="text-base font-bold text-[#1E3A8A]">เกี่ยวกับแอป</div>
+            <div class="text-sm text-[#3B82F6]">เวอร์ชัน 1.0.0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Toast แจ้งเตือนภายในแอป (แทน alert) -->
+      <div id="toast" class="absolute bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap z-50">
+        ข้อความแจ้งเตือน
+      </div>
+    </main>
+
+    <!-- Overlay ด้านหลังเมื่อเปิด Drawer -->
+    <div id="drawer-overlay" onclick="toggleDrawer(false)" class="absolute inset-0 bg-black/50 opacity-0 pointer-events-none z-30"></div>
+
+    <!-- เมนูด้านข้าง (Custom Drawer Menu) -->
+    <aside id="drawer-menu" class="absolute top-0 bottom-0 left-0 w-[260px] bg-white z-40 -translate-x-full flex flex-col shadow-2xl">
+      <!-- ส่วนหัว Drawer -->
+      <div class="bg-[#0066FF] py-10 px-5 flex flex-col items-center justify-center text-white">
+        <div class="w-[72px] h-[72px] rounded-full bg-white/20 flex items-center justify-center mb-3">
+          <ion-icon name="logo-react" class="text-5xl"></ion-icon>
+        </div>
+        <h3 class="text-[22px] font-bold tracking-wider">P.TECH</h3>
+        <p class="text-sm text-[#E0ECFF]">Khonkaen</p>
+      </div>
+
+      <!-- รายการเมนู -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <button onclick="navigate('home')" data-route="home" class="drawer-item w-full flex items-center px-3 py-3 rounded-lg text-base font-medium bg-[#E3F2FD] text-[#0066FF] transition">
+          <ion-icon name="home" class="text-xl mr-3"></ion-icon>
+          <span>หน้าแรก</span>
+        </button>
+        <button onclick="navigate('product')" data-route="product" class="drawer-item w-full flex items-center px-3 py-3 rounded-lg text-base font-medium text-[#333333] hover:bg-gray-100 transition">
+          <ion-icon name="bag-handle" class="text-xl mr-3"></ion-icon>
+          <span>สินค้า</span>
+        </button>
+        <button onclick="navigate('profile')" data-route="profile" class="drawer-item w-full flex items-center px-3 py-3 rounded-lg text-base font-medium text-[#333333] hover:bg-gray-100 transition">
+          <ion-icon name="person" class="text-xl mr-3"></ion-icon>
+          <span>โปรไฟล์</span>
+        </button>
+        <button onclick="navigate('setting')" data-route="setting" class="drawer-item w-full flex items-center px-3 py-3 rounded-lg text-base font-medium text-[#333333] hover:bg-gray-100 transition">
+          <ion-icon name="settings" class="text-xl mr-3"></ion-icon>
+          <span>ตั้งค่า</span>
+        </button>
+        <button onclick="showToast('ติดต่อเรา: P.TECH Khonkaen'); toggleDrawer(false);" class="w-full flex items-center px-3 py-3 rounded-lg text-base font-medium text-[#333333] hover:bg-gray-100 transition">
+          <ion-icon name="call-outline" class="text-xl mr-3"></ion-icon>
+          <span>ติดต่อเรา</span>
+        </button>
+      </nav>
+
+      <!-- ส่วนล่างสุด: ออกจากระบบ -->
+      <div class="border-t border-gray-200 p-5">
+        <button onclick="showToast('ออกจากระบบเรียบร้อยแล้ว'); toggleDrawer(false);" class="flex items-center text-[#333333] hover:text-red-600 transition font-medium text-base">
+          <ion-icon name="log-out-outline" class="text-2xl mr-3"></ion-icon>
+          <span>ออกจากระบบ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Home Indicator ด้านล่างมือถือ -->
+    <div class="h-5 bg-white/80 flex items-center justify-center shrink-0">
+      <div class="w-28 h-1 bg-slate-300 rounded-full"></div>
+    </div>
+  </div>
+
+  <!-- ปุ่มลัดสลับหน้าด้านล่างจอมือถือ (เพื่อความสะดวกในการดู) -->
+  <div class="flex flex-wrap justify-center gap-2 mt-5">
+    <button onclick="navigate('home')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#0066FF] text-white hover:opacity-90 transition">หน้าแรก</button>
+    <button onclick="navigate('product')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#00A859] text-white hover:opacity-90 transition">สินค้า</button>
+    <button onclick="navigate('profile')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#FF7010] text-white hover:opacity-90 transition">โปรไฟล์</button>
+    <button onclick="navigate('setting')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#6B21FF] text-white hover:opacity-90 transition">ตั้งค่า</button>
+  </div>
+
+  <script>
+    // ข้อมูลสีและชื่อของแต่ละหน้า (ตรงกับ App.js)
+    const routes = {
+      home: { title: 'หน้าแรก', color: '#0066FF' },
+      product: { title: 'สินค้า', color: '#00A859' },
+      profile: { title: 'โปรไฟล์', color: '#FF7010' },
+      setting: { title: 'ตั้งค่า', color: '#6B21FF' }
+    };
+
+    const drawerMenu = document.getElementById('drawer-menu');
+    const drawerOverlay = document.getElementById('drawer-overlay');
+    const appHeader = document.getElementById('app-header');
+    const statusBar = document.getElementById('status-bar');
+    const headerTitle = document.getElementById('header-title');
+
+    // ฟังก์ชันเปิด/ปิด Drawer
+    function toggleDrawer(open) {
+      if (open) {
+        drawerMenu.classList.remove('-translate-x-full');
+        drawerOverlay.classList.remove('opacity-0', 'pointer-events-none');
+      } else {
+        drawerMenu.classList.add('-translate-x-full');
+        drawerOverlay.classList.add('opacity-0', 'pointer-events-none');
+      }
+    }
+
+    // ฟังก์ชันเปลี่ยนหน้า
+    function navigate(routeKey) {
+      const config = routes[routeKey];
+      if (!config) return;
+
+      // 1. ซ่อนทุกหน้า แล้วแสดงเฉพาะหน้าที่เลือก
+      document.querySelectorAll('.screen-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`screen-${routeKey}`).classList.remove('hidden');
+
+      // 2. เปลี่ยนสี Header และ Status Bar ตามแต่ละหน้า
+      headerTitle.textContent = config.title;
+      appHeader.style.backgroundColor = config.color;
+      statusBar.style.backgroundColor = config.color;
+
+      // 3. อัปเดตสถานะ Active ของเมนูใน Drawer
+      document.querySelectorAll('.drawer-item').forEach(btn => {
+        if (btn.dataset.route === routeKey) {
+          btn.classList.add('bg-[#E3F2FD]', 'text-[#0066FF]');
+          btn.classList.remove('text-[#333333]', 'hover:bg-gray-100');
+        } else {
+          btn.classList.remove('bg-[#E3F2FD]', 'text-[#0066FF]');
+          btn.classList.add('text-[#333333]', 'hover:bg-gray-100');
+        }
+      });
+
+      // 4. ปิด Drawer
+      toggleDrawer(false);
+    }
+
+    // ฟังก์ชันสลับโหมดมืดจำลองในหน้าตั้งค่า
+    function toggleDarkMode(isDark) {
+      const settingScreen = document.getElementById('screen-setting');
+      const settingCard = document.getElementById('setting-card');
+      const settingTitle = document.getElementById('setting-title');
+      const settingTexts = document.querySelectorAll('.setting-text');
+      const settingIcons = document.querySelectorAll('.setting-icon');
+
+      if (isDark) {
+        settingScreen.style.backgroundColor = '#1E1B2E';
+        settingCard.style.backgroundColor = '#2D2A42';
+        settingTitle.style.color = '#FFFFFF';
+        settingTexts.forEach(el => el.style.color = '#F3F4F6');
+        settingIcons.forEach(el => el.style.color = '#E5E7EB');
+      } else {
+        settingScreen.style.backgroundColor = '#F3EEFF';
+        settingCard.style.backgroundColor = '#FFFFFF';
+        settingTitle.style.color = '#111827';
+        settingTexts.forEach(el => el.style.color = '#1F2937');
+        settingIcons.forEach(el => el.style.color = '#111827');
+      }
+    }
+
+    // ฟังก์ชันแสดง Toast แจ้งเตือน
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+  </script>
+</body>
+</html>
