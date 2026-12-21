@@ -248,7 +248,12 @@
 
   <script>
     // ข้อมูลสีและชื่อของแต่ละหน้า (ตรงกับ App.js)
-   
+     const routes = {
+      home: { title: 'หน้าแรก', color: '#0066FF' },
+      product: { title: 'สินค้า', color: '#00A859' },
+      profile: { title: 'โปรไฟล์', color: '#FF7010' },
+      setting: { title: 'ตั้งค่า', color: '#6B21FF' }
+    };
 
     const drawerMenu = document.getElementById('drawer-menu');
     const drawerOverlay = document.getElementById('drawer-overlay');
